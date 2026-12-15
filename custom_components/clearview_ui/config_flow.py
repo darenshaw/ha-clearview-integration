@@ -94,10 +94,13 @@ class ClearviewConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(
                 title="Clearview UI", data={}, options=clean(user_input)
             )
-        from . import async_write_swatches
+        from . import async_swatches_url
 
-        await async_write_swatches(self.hass)
-        return self.async_show_form(step_id="user", data_schema=settings_schema({}))
+        return self.async_show_form(
+            step_id="user",
+            data_schema=settings_schema({}),
+            description_placeholders={"swatches_url": async_swatches_url(self.hass)},
+        )
 
     @staticmethod
     @callback
@@ -113,6 +116,10 @@ class ClearviewOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data=clean(user_input))
+        from . import async_swatches_url
+
         return self.async_show_form(
-            step_id="init", data_schema=settings_schema(dict(self.config_entry.options))
+            step_id="init",
+            data_schema=settings_schema(dict(self.config_entry.options)),
+            description_placeholders={"swatches_url": async_swatches_url(self.hass)},
         )

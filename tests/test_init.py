@@ -55,7 +55,7 @@ async def test_setup_writes_themes_and_entities(hass: HomeAssistant, tmp_path):
     assert hass.states.get("select.clearview_text_weight").state == "Medium"
     assert hass.states.get("select.clearview_contrast").state == "Soft"
     assert hass.states.get("switch.clearview_invert").state == "off"
-    assert (tmp_path / "www" / "clearview_ui" / "swatches.svg").read_text().startswith("<svg")
+    assert not (tmp_path / "www").exists()  # nothing public is written
     assert ir.async_get(hass).async_get_issue(DOMAIN, "themes_not_loaded") is None
 
 
@@ -117,3 +117,28 @@ async def test_invert_switch(hass: HomeAssistant, tmp_path):
     assert custom["modes"] == {"dark": {}}
     assert custom["primary-text-color"] == "#DCE8F1"
     assert hass.states.get("switch.clearview_invert").state == "on"
+
+
+async def test_swatches_need_login(hass: HomeAssistant, tmp_path, hass_client_no_auth):
+    from homeassistant.setup import async_setup_component
+    from custom_components.clearview_ui import async_swatches_url
+
+    hass.config.config_dir = str(tmp_path)
+    assert await async_setup_component(hass, "http", {})
+    signed = async_swatches_url(hass)
+    client = await hass_client_no_auth()
+    resp = await client.get("/api/clearview_ui/swatches.svg")
+    assert resp.status == 401
+    resp = await client.get(signed)
+    assert resp.status == 200
+    assert (await resp.text()).startswith("<svg")
+
+
+async def test_old_public_swatches_removed(hass: HomeAssistant, tmp_path):
+    hass.config.config_dir = str(tmp_path)
+    old = tmp_path / "www" / "clearview_ui"
+    old.mkdir(parents=True)
+    (old / "swatches.svg").write_text("<svg/>")
+    await _setup(hass, True)
+    assert not old.exists()
+    assert (tmp_path / "www").exists()

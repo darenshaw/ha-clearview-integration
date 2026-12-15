@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Clearview UI",
-        "description": "Choose how the Clearview Custom theme looks. You can change any of this later, and nothing changes on screen until you pick a Clearview theme in your profile.\n\n![Colour swatches: top two rows normal, bottom two rows inverted](/local/clearview_ui/swatches.svg)",
+        "description": "Choose how the Clearview Custom theme looks. You can change any of this later, and nothing changes on screen until you pick a Clearview theme in your profile.\n\n![Colour swatches: top two rows normal, bottom two rows inverted]({swatches_url})",
         "data": {
           "background": "Background colour",
           "invert": "Invert (light text on dark)",
@@ -28,7 +28,7 @@
     "step": {
       "init": {
         "title": "Clearview Custom theme",
-        "description": "Changes apply within a second or two to anyone using the Clearview Custom theme.\n\n![Colour swatches: top two rows normal, bottom two rows inverted](/local/clearview_ui/swatches.svg)",
+        "description": "Changes apply within a second or two to anyone using the Clearview Custom theme.\n\n![Colour swatches: top two rows normal, bottom two rows inverted]({swatches_url})",
         "data": {
           "background": "Background colour",
           "invert": "Invert (light text on dark)",

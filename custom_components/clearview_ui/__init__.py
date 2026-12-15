@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 from pathlib import Path
 
+from aiohttp import web
+
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.components.http.auth import async_sign_path
 from homeassistant.config import async_hass_config_yaml
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -24,8 +29,8 @@ from .const import (
     DOMAIN,
     ISSUE_THEMES_NOT_LOADED,
     PRESETS_FILE,
-    SWATCHES_DIR,
-    SWATCHES_FILE,
+    LEGACY_SWATCHES_DIR,
+    SWATCHES_URL,
     THEMES_DIR,
 )
 from .palette import Settings, build_theme, preset_themes, swatches_svg, to_yaml
@@ -55,18 +60,40 @@ def settings_from_entry(entry: ConfigEntry) -> Settings:
     )
 
 
-async def async_write_swatches(hass: HomeAssistant) -> None:
-    """Write the colour swatch picture shown on the settings screen."""
-    svg = swatches_svg()
-    folder = Path(hass.config.path(SWATCHES_DIR))
+class SwatchesView(HomeAssistantView):
+    """The colour swatch picture. Needs a login (or a short-lived signed link)."""
 
-    def _write() -> None:
-        folder.mkdir(parents=True, exist_ok=True)
-        path = folder / SWATCHES_FILE
-        if not path.exists() or path.read_text(encoding="utf-8") != svg:
-            path.write_text(svg, encoding="utf-8")
+    url = SWATCHES_URL
+    name = "api:clearview_ui:swatches"
+    requires_auth = True
 
-    await hass.async_add_executor_job(_write)
+    async def get(self, request: web.Request) -> web.Response:
+        return web.Response(
+            text=swatches_svg(),
+            content_type="image/svg+xml",
+            headers={"Cache-Control": "private, max-age=3600"},
+        )
+
+
+def async_swatches_url(hass: HomeAssistant) -> str:
+    """Register the swatch view once and return a signed link valid for a day."""
+    key = f"{DOMAIN}_swatches_view"
+    if not hass.data.get(key):
+        hass.http.register_view(SwatchesView())
+        hass.data[key] = True
+    return async_sign_path(hass, SWATCHES_URL, timedelta(days=1))
+
+
+async def _async_remove_legacy_swatches(hass: HomeAssistant) -> None:
+    """Version 1.1.0 put the swatches in the public www folder; remove them."""
+    folder = Path(hass.config.path(LEGACY_SWATCHES_DIR))
+
+    def _remove() -> None:
+        (folder / "swatches.svg").unlink(missing_ok=True)
+        if folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
+
+    await hass.async_add_executor_job(_remove)
 
 
 def signal_updated(entry_id: str) -> str:
@@ -120,7 +147,7 @@ class ClearviewManager:
             self._write(PRESETS_FILE, presets_yaml)
             self._write(CUSTOM_FILE, custom_yaml)
 
-        await async_write_swatches(self.hass)
+        await _async_remove_legacy_swatches(self.hass)
 
         await self.hass.async_add_executor_job(_write_all)
         await self._async_reload()
