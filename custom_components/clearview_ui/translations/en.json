@@ -1,0 +1,69 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Clearview UI",
+        "description": "Choose how the Clearview Custom theme looks. You can change any of this later, and nothing changes on screen until you pick a Clearview theme in your profile.",
+        "data": {
+          "background": "Background colour",
+          "text_size": "Text size",
+          "weight": "Text weight",
+          "contrast": "Contrast"
+        },
+        "data_description": {
+          "background": "The tint behind everything. Try a few: the best one is personal.",
+          "text_size": "100% is Home Assistant's normal size.",
+          "weight": "How bold the text is.",
+          "contrast": "Soft is gentler on the eyes. Strong is darker text for low vision."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Clearview UI is already set up. To change it, open Clearview UI and press Configure."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Clearview Custom theme",
+        "description": "Changes apply within a second or two to anyone using the Clearview Custom theme.",
+        "data": {
+          "background": "Background colour",
+          "text_size": "Text size",
+          "weight": "Text weight",
+          "contrast": "Contrast"
+        },
+        "data_description": {
+          "background": "The tint behind everything. Try a few: the best one is personal.",
+          "text_size": "100% is Home Assistant's normal size.",
+          "weight": "How bold the text is.",
+          "contrast": "Soft is gentler on the eyes. Strong is darker text for low vision."
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "background": {
+        "name": "Background colour"
+      },
+      "weight": {
+        "name": "Text weight"
+      },
+      "contrast": {
+        "name": "Contrast"
+      }
+    },
+    "number": {
+      "text_size": {
+        "name": "Text size"
+      }
+    }
+  },
+  "issues": {
+    "themes_not_loaded": {
+      "title": "Clearview themes are not being loaded",
+      "description": "Clearview has written its themes, but Home Assistant is not set up to read the themes folder.\n\nAdd these two lines to configuration.yaml, then restart Home Assistant:\n\n```yaml\nfrontend:\n  themes: !include_dir_merge_named themes\n```"
+    }
+  }
+}
