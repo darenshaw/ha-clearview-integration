@@ -11,7 +11,7 @@ from datetime import timedelta
 
 from custom_components.clearview_ui.const import DOMAIN
 
-USER_INPUT = {"background": "Pale Blue", "text_size": 120, "weight": "Medium", "contrast": "Soft"}
+USER_INPUT = {"background": "Pale Blue", "invert": False, "text_size": 120, "weight": "Medium", "contrast": "Soft"}
 
 
 async def _setup(hass: HomeAssistant, themes_configured: bool):
@@ -54,6 +54,8 @@ async def test_setup_writes_themes_and_entities(hass: HomeAssistant, tmp_path):
     assert hass.states.get("number.clearview_text_size").state == "120.0"
     assert hass.states.get("select.clearview_text_weight").state == "Medium"
     assert hass.states.get("select.clearview_contrast").state == "Soft"
+    assert hass.states.get("switch.clearview_invert").state == "off"
+    assert (tmp_path / "www" / "clearview_ui" / "swatches.svg").read_text().startswith("<svg")
     assert ir.async_get(hass).async_get_issue(DOMAIN, "themes_not_loaded") is None
 
 
@@ -101,3 +103,17 @@ async def test_remove_keeps_presets(hass: HomeAssistant, tmp_path):
     await hass.async_block_till_done()
     assert not (tmp_path / "themes" / "clearview-custom.yaml").exists()
     assert (tmp_path / "themes" / "clearview-themes.yaml").exists()
+
+
+async def test_invert_switch(hass: HomeAssistant, tmp_path):
+    hass.config.config_dir = str(tmp_path)
+    _, fake_conf = await _setup(hass, True)
+    with patch("custom_components.clearview_ui.async_hass_config_yaml", fake_conf):
+        await hass.services.async_call("switch", "turn_on",
+            {"entity_id": "switch.clearview_invert"}, blocking=True)
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+        await hass.async_block_till_done()
+    custom = yaml.safe_load((tmp_path / "themes" / "clearview-custom.yaml").read_text())["Clearview Custom"]
+    assert custom["modes"] == {"dark": {}}
+    assert custom["primary-text-color"] == "#DCE8F1"
+    assert hass.states.get("switch.clearview_invert").state == "on"

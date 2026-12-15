@@ -16,6 +16,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from .const import (
     CONF_BACKGROUND,
     CONF_CONTRAST,
+    CONF_INVERT,
     CONF_TEXT_SIZE,
     CONF_WEIGHT,
     CUSTOM_FILE,
@@ -23,13 +24,15 @@ from .const import (
     DOMAIN,
     ISSUE_THEMES_NOT_LOADED,
     PRESETS_FILE,
+    SWATCHES_DIR,
+    SWATCHES_FILE,
     THEMES_DIR,
 )
-from .palette import Settings, build_theme, preset_themes, to_yaml
+from .palette import Settings, build_theme, preset_themes, swatches_svg, to_yaml
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.NUMBER, Platform.SELECT]
+PLATFORMS = [Platform.NUMBER, Platform.SELECT, Platform.SWITCH]
 
 HEADER = (
     "# Written by the Clearview UI integration. Changes here are\n"
@@ -48,7 +51,22 @@ def settings_from_entry(entry: ConfigEntry) -> Settings:
         text_size=int(o.get(CONF_TEXT_SIZE, d.text_size)),
         weight=o.get(CONF_WEIGHT, d.weight),
         contrast=o.get(CONF_CONTRAST, d.contrast),
+        invert=bool(o.get(CONF_INVERT, d.invert)),
     )
+
+
+async def async_write_swatches(hass: HomeAssistant) -> None:
+    """Write the colour swatch picture shown on the settings screen."""
+    svg = swatches_svg()
+    folder = Path(hass.config.path(SWATCHES_DIR))
+
+    def _write() -> None:
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / SWATCHES_FILE
+        if not path.exists() or path.read_text(encoding="utf-8") != svg:
+            path.write_text(svg, encoding="utf-8")
+
+    await hass.async_add_executor_job(_write)
 
 
 def signal_updated(entry_id: str) -> str:
@@ -101,6 +119,8 @@ class ClearviewManager:
         def _write_all() -> None:
             self._write(PRESETS_FILE, presets_yaml)
             self._write(CUSTOM_FILE, custom_yaml)
+
+        await async_write_swatches(self.hass)
 
         await self.hass.async_add_executor_job(_write_all)
         await self._async_reload()

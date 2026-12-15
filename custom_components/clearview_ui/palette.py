@@ -75,6 +75,7 @@ class Settings:
     text_size: int = 110  # percent
     weight: str = "Regular"
     contrast: str = "Soft"
+    invert: bool = False  # light, tinted text on a near-black background
 
 
 def _lum(hex_colour: str) -> float:
@@ -82,6 +83,33 @@ def _lum(hex_colour: str) -> float:
     c = [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
     c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def mix(a: str, b: str, t: float) -> str:
+    """Blend colour a into colour b; t is the share of a (0 to 1)."""
+    ca = [int(a[i : i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i : i + 2], 16) for i in (1, 3, 5)]
+    return "#%02X%02X%02X" % tuple(round(x * t + y * (1 - t)) for x, y in zip(ca, cb))
+
+
+def inverted_tint(name: str) -> tuple[str, str, str, str]:
+    """Near-black page, card, header and divider with a hint of the tint."""
+    bg = LIGHT_TINTS[name][0]
+    return (
+        mix(bg, "#000000", 0.10),
+        mix(bg, "#000000", 0.16),
+        mix(bg, "#000000", 0.07),
+        mix(bg, "#000000", 0.30),
+    )
+
+
+def inverted_text(name: str, contrast: str) -> tuple[str, str]:
+    """Text in the tint colour itself; Strong makes it brighter."""
+    tint = LIGHT_TINTS[name][0]
+    page = inverted_tint(name)[0]
+    if contrast == "Strong":
+        return mix(tint, "#FFFFFF", 0.45), mix(tint, "#FFFFFF", 0.6)
+    return tint, mix(tint, page, 0.75)
 
 
 def contrast_ratio(a: str, b: str) -> float:
@@ -94,11 +122,20 @@ def build_theme(
     s: Settings, tile_sizes: tuple[int, int] | None = None
 ) -> tuple[dict[str, object], list[str]]:
     """Return (theme variables, contrast problems) for the given settings."""
-    is_dark = s.background == DARK_NAME
-    bg, card, header, div = DARK_TINT if is_dark else LIGHT_TINTS[s.background]
-    pal = DARK_PAL if is_dark else LIGHT_PAL
     t_light, sec_light, t_dark, sec_dark = CONTRAST[s.contrast]
-    text, sec = (t_dark, sec_dark) if is_dark else (t_light, sec_light)
+    if s.background == DARK_NAME:
+        is_dark = True
+        bg, card, header, div = DARK_TINT
+        text, sec = t_dark, sec_dark
+    elif s.invert:
+        is_dark = True
+        bg, card, header, div = inverted_tint(s.background)
+        text, sec = inverted_text(s.background, s.contrast)
+    else:
+        is_dark = False
+        bg, card, header, div = LIGHT_TINTS[s.background]
+        text, sec = t_light, sec_light
+    pal = DARK_PAL if is_dark else LIGHT_PAL
     w_norm, w_med, w_bold = WEIGHTS[s.weight]
     size = max(TEXT_SIZE_MIN, min(TEXT_SIZE_MAX, int(s.text_size)))
     scale = size / 100
@@ -185,6 +222,36 @@ def build_theme(
         "mdc-theme-surface": card,
     }
     return theme, problems
+
+
+def swatches_svg() -> str:
+    """A labelled strip of every background, for the settings screen."""
+    w, h, gap, cols = 116, 64, 8, 5
+    names = BACKGROUNDS
+    rows = (len(names) + cols - 1) // cols
+    width = cols * w + (cols + 1) * gap
+    height = rows * (h + gap) * 2 + gap
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" font-family="Verdana, sans-serif" font-size="13">'
+    ]
+    for inv in (False, True):
+        for i, name in enumerate(names):
+            r, c = divmod(i, cols)
+            x = gap + c * (w + gap)
+            y = gap + (r + (rows if inv else 0)) * (h + gap)
+            theme, _ = build_theme(Settings(background=name, invert=inv))
+            bg = theme["primary-background-color"]
+            fg = theme["primary-text-color"]
+            border = theme["ha-card-border-color"]
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" '
+                f'fill="{bg}" stroke="{border}"/>'
+                f'<text x="{x + w / 2}" y="{y + h / 2 + 5}" fill="{fg}" '
+                f'text-anchor="middle" font-weight="600">{name}</text>'
+            )
+    parts.append("</svg>")
+    return "".join(parts)
 
 
 # Preset strengths: (name suffix, size %, weight, contrast, tile sizes)

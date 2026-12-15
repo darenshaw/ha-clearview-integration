@@ -3,15 +3,17 @@
     "step": {
       "user": {
         "title": "Clearview UI",
-        "description": "Choose how the Clearview Custom theme looks. You can change any of this later, and nothing changes on screen until you pick a Clearview theme in your profile.",
+        "description": "Choose how the Clearview Custom theme looks. You can change any of this later, and nothing changes on screen until you pick a Clearview theme in your profile.\n\n![Colour swatches: top two rows normal, bottom two rows inverted](/local/clearview_ui/swatches.svg)",
         "data": {
           "background": "Background colour",
+          "invert": "Invert (light text on dark)",
           "text_size": "Text size",
           "weight": "Text weight",
           "contrast": "Contrast"
         },
         "data_description": {
           "background": "The tint behind everything. Try a few: the best one is personal.",
+          "invert": "Shows light text in your chosen colour on a near-black background, like the bottom two rows above. Has no effect on Calm Dark.",
           "text_size": "100% is Home Assistant's normal size.",
           "weight": "How bold the text is.",
           "contrast": "Soft is gentler on the eyes. Strong is darker text for low vision."
@@ -26,15 +28,17 @@
     "step": {
       "init": {
         "title": "Clearview Custom theme",
-        "description": "Changes apply within a second or two to anyone using the Clearview Custom theme.",
+        "description": "Changes apply within a second or two to anyone using the Clearview Custom theme.\n\n![Colour swatches: top two rows normal, bottom two rows inverted](/local/clearview_ui/swatches.svg)",
         "data": {
           "background": "Background colour",
+          "invert": "Invert (light text on dark)",
           "text_size": "Text size",
           "weight": "Text weight",
           "contrast": "Contrast"
         },
         "data_description": {
           "background": "The tint behind everything. Try a few: the best one is personal.",
+          "invert": "Shows light text in your chosen colour on a near-black background, like the bottom two rows above. Has no effect on Calm Dark.",
           "text_size": "100% is Home Assistant's normal size.",
           "weight": "How bold the text is.",
           "contrast": "Soft is gentler on the eyes. Strong is darker text for low vision."
@@ -57,6 +61,11 @@
     "number": {
       "text_size": {
         "name": "Text size"
+      }
+    },
+    "switch": {
+      "invert": {
+        "name": "Invert"
       }
     }
   },

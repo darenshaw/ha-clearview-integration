@@ -16,8 +16,9 @@ def test_every_custom_combination_passes_contrast():
         for c in CONTRAST:
             for w in WEIGHTS:
                 for size in (TEXT_SIZE_MIN, 130, TEXT_SIZE_MAX):
-                    _, problems = build_theme(Settings(bg, size, w, c))
-                    assert problems == [], (bg, c, w, size, problems)
+                    for inv in (False, True):
+                        _, problems = build_theme(Settings(bg, size, w, c, inv))
+                        assert problems == [], (bg, c, w, size, inv, problems)
 
 
 def test_yaml_round_trips():

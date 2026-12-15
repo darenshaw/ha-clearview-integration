@@ -16,6 +16,7 @@ You don't need to edit any files. Choose a background colour, text size, text we
 | Control | Choices |
 |---|---|
 | Background colour | any of the ten backgrounds |
+| Invert | light text in your chosen colour on a near-black background |
 | Text size | 100% to 160% |
 | Text weight | Regular, Medium, Bold |
 | Contrast | Soft (gentler) or Strong (darker text) |
@@ -50,7 +51,7 @@ Tap **Restart**, then **Restart Home Assistant**. Wait about a minute until the 
 
 [![Add Clearview UI](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=clearview_ui)
 
-A short form appears. Pick a background, text size, weight and contrast. If you're not sure, leave everything as it is. Tap **Submit**.
+A short form appears, with colour swatches at the top. Pick a background, text size, weight and contrast. If you're not sure, leave everything as it is. Tap **Submit**.
 
 ### Step 5: Choose your theme
 
@@ -70,6 +71,7 @@ type: entities
 title: Clearview
 entities:
   - select.clearview_background_colour
+  - switch.clearview_invert
   - number.clearview_text_size
   - select.clearview_text_weight
   - select.clearview_contrast

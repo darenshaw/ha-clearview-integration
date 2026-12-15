@@ -15,7 +15,14 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .const import CONF_BACKGROUND, CONF_CONTRAST, CONF_TEXT_SIZE, CONF_WEIGHT, DOMAIN
+from .const import (
+    CONF_BACKGROUND,
+    CONF_CONTRAST,
+    CONF_INVERT,
+    CONF_TEXT_SIZE,
+    CONF_WEIGHT,
+    DOMAIN,
+)
 from .palette import (
     BACKGROUNDS,
     CONTRAST,
@@ -39,6 +46,9 @@ def settings_schema(current: dict[str, Any]) -> vol.Schema:
                     options=BACKGROUNDS, mode=selector.SelectSelectorMode.LIST
                 )
             ),
+            vol.Required(
+                CONF_INVERT, default=current.get(CONF_INVERT, d.invert)
+            ): selector.BooleanSelector(),
             vol.Required(
                 CONF_TEXT_SIZE, default=current.get(CONF_TEXT_SIZE, d.text_size)
             ): selector.NumberSelector(
@@ -84,6 +94,9 @@ class ClearviewConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(
                 title="Clearview UI", data={}, options=clean(user_input)
             )
+        from . import async_write_swatches
+
+        await async_write_swatches(self.hass)
         return self.async_show_form(step_id="user", data_schema=settings_schema({}))
 
     @staticmethod
