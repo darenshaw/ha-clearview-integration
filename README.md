@@ -4,7 +4,7 @@ On-screen controls for the [Clearview themes](https://github.com/darenshaw/ha-cl
 
 You don't need to edit any files. Choose a background colour, text size, text weight and contrast with dropdowns and a slider, and the screen updates within a couple of seconds.
 
-![The Clearview background colours](images/preview.png)
+![The Clearview background colours](https://raw.githubusercontent.com/darenshaw/ha-clearview-integration/main/images/preview.png)
 
 ## How it fits with Clearview Themes
 
