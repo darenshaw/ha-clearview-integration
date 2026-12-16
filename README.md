@@ -6,7 +6,13 @@ You don't need to edit any files. Choose a background colour, text size, text we
 
 ![The Clearview background colours](images/preview.png)
 
-> If you're happy editing YAML, you can use [Clearview Themes](https://github.com/darenshaw/ha-clearview-themes) instead. It has the same themes as files, with no integration.
+## How it fits with Clearview Themes
+
+Clearview UI is the on-screen companion to [**Clearview Themes**](https://github.com/darenshaw/ha-clearview-themes).
+
+- **It only works with the Clearview themes.** The controls change the **Clearview Custom** theme and nothing else. If a person or a dashboard is using any other theme, the sliders won't change what they see. To see your changes, pick **Clearview Custom** in your profile (step 5), or set it on a dashboard view.
+- **You don't need to install the themes separately.** Clearview UI adds all 20 Clearview themes for you. If you already installed Clearview Themes, that's fine: Clearview UI keeps that file up to date.
+- **Happy editing YAML?** You can use [Clearview Themes](https://github.com/darenshaw/ha-clearview-themes) on its own, without this integration. Its guide explains every setting.
 
 ## What you get
 
@@ -78,6 +84,12 @@ entities:
 ```
 
 Changes reach everyone using **Clearview Custom** within a couple of seconds.
+
+## If nothing changes on screen
+
+- Check your profile's **Theme** is set to **Clearview Custom**.
+- Check the dashboard view doesn't have its own theme. Open the dashboard, tap the pencil, then the pencil next to the view name. **Theme** should be **Backend-selected** or **Clearview Custom**. A view's own theme always wins over your profile.
+- Some custom cards set their own colours, so they ignore every theme.
 
 ## How to go back
 
