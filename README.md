@@ -11,7 +11,7 @@ You don't need to edit any files. Choose a background colour, text size, text we
 Clearview UI is the on-screen companion to [**Clearview Themes**](https://github.com/darenshaw/ha-clearview-themes).
 
 - **It only works with the Clearview themes.** The controls change the **Clearview Custom** theme and nothing else. If a person or a dashboard is using any other theme, the sliders won't change what they see. To see your changes, pick **Clearview Custom** in your profile (step 5), or set it on a dashboard view.
-- **You don't need to install the themes separately.** Clearview UI adds all 20 Clearview themes for you. If you already installed Clearview Themes, that's fine: Clearview UI keeps that file up to date.
+- **You don't need to install the themes separately.** Clearview UI adds all 20 Clearview themes for you. If `themes/clearview-themes.yaml` doesn't exist, Clearview UI creates it and keeps it up to date. If you put that file there yourself, Clearview UI leaves it alone, so your own changes are safe. To let Clearview UI manage it instead, rename or delete your copy, then reload the integration.
 - **Happy editing YAML?** You can use [Clearview Themes](https://github.com/darenshaw/ha-clearview-themes) on its own, without this integration. Its guide explains every setting.
 
 ## What you get

@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from homeassistant.util import dt as dt_util
 from datetime import timedelta
 
+from custom_components.clearview_ui import HEADER
 from custom_components.clearview_ui.const import DOMAIN
 
 USER_INPUT = {"background": "Pale Blue", "invert": False, "text_size": 120, "weight": "Medium", "contrast": "Soft"}
@@ -142,3 +143,31 @@ async def test_old_public_swatches_removed(hass: HomeAssistant, tmp_path):
     await _setup(hass, True)
     assert not old.exists()
     assert (tmp_path / "www").exists()
+
+
+async def test_user_files_are_left_alone(hass: HomeAssistant, tmp_path, caplog):
+    """Theme files we did not write survive setup, edits and removal."""
+    hass.config.config_dir = str(tmp_path)
+    themes = tmp_path / "themes"
+    themes.mkdir()
+    mine = b'# caf\xe9 colours\n"Clearview Cream":\n  primary-color: "#123456"\n'
+    for name in ("clearview-themes.yaml", "clearview-custom.yaml"):
+        (themes / name).write_bytes(mine)
+    await _setup(hass, False)
+    assert "clearview-themes.yaml unchanged" in caplog.text
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    for name in ("clearview-themes.yaml", "clearview-custom.yaml"):
+        assert (themes / name).read_bytes() == mine
+
+
+async def test_our_outdated_file_is_updated(hass: HomeAssistant, tmp_path):
+    """A file that starts with our header is brought up to date."""
+    hass.config.config_dir = str(tmp_path)
+    themes = tmp_path / "themes"
+    themes.mkdir()
+    presets = themes / "clearview-themes.yaml"
+    presets.write_text(HEADER + '"Old theme":\n  primary-color: "#123456"\n')
+    await _setup(hass, True)
+    assert len(yaml.safe_load(presets.read_text())) == 20

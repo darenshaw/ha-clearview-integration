@@ -101,6 +101,11 @@ def signal_updated(entry_id: str) -> str:
     return f"{DOMAIN}_{entry_id}_updated"
 
 
+def _is_ours(path: Path) -> bool:
+    """Return True if this integration wrote the file (it starts with HEADER)."""
+    return path.read_text(encoding="utf-8", errors="replace").startswith(HEADER)
+
+
 class ClearviewManager:
     """Writes the theme files and asks Home Assistant to reload themes."""
 
@@ -121,10 +126,20 @@ class ClearviewManager:
         return settings_from_entry(self.entry)
 
     def _write(self, filename: str, text: str) -> None:
+        """Create the file, or update it only if this integration wrote it."""
         self.themes_dir.mkdir(exist_ok=True)
         path = self.themes_dir / filename
-        if path.exists() and path.read_text(encoding="utf-8") == text:
-            return
+        if path.exists():
+            if not _is_ours(path):
+                _LOGGER.warning(
+                    "Leaving %s unchanged because Clearview UI did not create it. "
+                    "To let Clearview UI manage it, rename or delete the file, "
+                    "then reload the integration",
+                    path,
+                )
+                return
+            if path.read_text(encoding="utf-8", errors="replace") == text:
+                return
         tmp = path.with_suffix(".tmp")
         tmp.write_text(text, encoding="utf-8")
         tmp.replace(path)
@@ -224,7 +239,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     themes_dir = Path(hass.config.path(THEMES_DIR))
 
     def _remove() -> None:
-        (themes_dir / CUSTOM_FILE).unlink(missing_ok=True)
+        path = themes_dir / CUSTOM_FILE
+        if path.exists() and _is_ours(path):
+            path.unlink()
 
     await hass.async_add_executor_job(_remove)
     ir.async_delete_issue(hass, DOMAIN, ISSUE_THEMES_NOT_LOADED)
